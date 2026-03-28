@@ -1,17 +1,28 @@
-import express from "express" // new js
-
-const express = require("express") // old js
-
+import express from "express"
+import cors from "cors"
+import { readFileSync } from "fs"
+import studentsRouter from "./routes/students.js"
 
 const app = express()
 const port = 3000
 
+// Middleware
+app.use(cors())
+app.use(express.json())
+
+// Load student data
+const students = JSON.parse(readFileSync("./students.json", "utf-8"))
+
+// Root endpoint
 app.get("/", (req, res) => {
-	res.json({ msg: "Hello World!" })
+  res.json(students)
 })
 
+// Routes
+app.use("/api/students", studentsRouter)
+
 app.listen(port, () => {
-	console.log(`Example app listening on port ${port}`)
+  console.log(`Server running on port ${port}`)
 })
 
 // NODEMON
