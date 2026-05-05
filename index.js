@@ -1,10 +1,15 @@
 import express from "express"
 import cors from "cors"
+import mongoose from "mongoose"
+import dotenv from "dotenv"
 import { readFileSync } from "fs"
 import studentsRouter from "./routes/students.js"
+import courseRouter from "./routes/courseRoute.js"
+
+dotenv.config()
 
 const app = express()
-const port = 3000
+const port = process.env.PORT || 3000
 
 // Middleware
 app.use(cors())
@@ -20,40 +25,17 @@ app.get("/", (req, res) => {
 
 // Routes
 app.use("/api/students", studentsRouter)
+app.use("/api/courses", courseRouter)
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`)
-})
-
-// NODEMON
-
-// send data to the exposed endpoints
-// import data from students.json and send it to the client when they hit the endpoint
-// use postman to send data to endpoints
-
-// GET - retrieve data
-// POST - create new data
-// PUT - update existing data
-// DELETE - remove data
-// CRUD - create, read, update, delete
-
-// SEND DATA vs SEND ERROR
-// STATUS CODES - 200, 201, 400, 404
-// JSON - JavaScript Object Notation
-// res.json() - send JSON response
-// res.status() - set status code
-// res.send() - send response
-
-// TRY FRONTEND NOW before moving on
-// go to FONT folder and open index.html in the browser, check console for errors, fix them, and see the data being displayed
-
-// CORS - Cross-Origin Resource Sharing
-// npm i cors
-// app.use(cors())
-
-// REFACTORING
-// 1. Create a separate file for routes (e.g., routes.js)
-// 2. Create a separate file for controllers (e.g., controllers.js)
-// 3. Change commonJs to ES6 modules (e.g., import/export) - this will require adding "type": "module" in package.json
-
-// push to github and share the link
+// Connect to MongoDB then start server
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("Connected to MongoDB")
+    app.listen(port, () => {
+      console.log(`Server running on port ${port}`)
+    })
+  })
+  .catch((err) => {
+    console.error("MongoDB connection failed:", err.message)
+  })
